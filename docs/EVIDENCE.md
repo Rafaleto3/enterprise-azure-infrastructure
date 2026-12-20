@@ -17,7 +17,10 @@ This independently implemented personal portfolio lab is not commercial producti
 | Live verification script | Assertions pass | PASS — VerifyExit=0 |
 | VM private connectivity and managed identity data-plane access | Confirm from running VM | PASS — Key Vault 10.40.2.4 and Blob Storage 10.40.2.5; both private DNS, managed-identity tokens acquired and list requests HTTP 200; GuestCommandExit=0 |
 | CPU alert configuration | Enabled | PASS — Azure CLI |
-| Metrics and log delivery | Confirm telemetry | PENDING |
-| Cost control | Deallocate VM after testing and retain only approved demo resources | PENDING |
+| VM public IP | No public address | PASS — null; private IP 10.40.1.4 |
+| VM metrics | Non-null CPU readings | PASS — 10.7%, 1.725%, 0.36% over three minutes |
+| Key Vault/Blob audit-log delivery | Confirm events in Log Analytics | BLOCKED/UNVERIFIED — CLI extension prompts and direct Logs API timeouts, exit 124 |
+| CPU alert firing and notifications | Demonstrate threshold and delivery | NOT TESTED — no action group |
+| Cost control | Deallocate VM after testing and retain lab resources | PASS — CLI VM deallocated, independently confirmed in Portal; other resources still billable |
 
 In addition to configuration checks, actual in-VM private reachability and managed-identity read/list authorization passed. Alert triggering/notification and log ingestion are separate tests. Never commit credentials, IDs, public state files or sensitive/raw screenshots.
