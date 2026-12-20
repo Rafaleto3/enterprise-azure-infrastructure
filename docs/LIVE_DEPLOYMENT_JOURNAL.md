@@ -62,12 +62,13 @@ The following were directly inspected in the actual deployed lab (not inferred f
 | Storage REST secure transfer and minimum TLS | Enabled / TLS 1.2 | PASS |
 | Storage blob private endpoint connection | Approved | PASS |
 | Azure resource-group Activity Log | Successful diagnostic-setting operation | PASS |
+| Network security group | One subnet association; custom DenyUnsolicitedInbound rule at priority 4096, all ports/protocols/source/destination, action Deny | PASS |
 
 These are control-plane/configuration observations, not a substitute for connecting from the private VM, resolving private DNS or successfully performing a managed identity data-plane request. A trusted Microsoft service firewall bypass is shown as enabled on the vault; service authorization is still required. Blob versioning and blob soft deletion are not enabled in this minimal lab. These are useful future hardening improvements.
 
 ## Interview discussion
 
-Explain why Terraform follows plan → review → apply, how isolated VNets, private endpoints, NSGs, RBAC, Key Vault and managed identity contribute to least privilege, and how you diagnosed a difference between an Azure Resource Manager response and a Graph token-acquisition failure. Be precise: the authentication correction and successful plan retry are verified, and partial provisioning are verified; complete provisioning and runtime behavior are still pending. Discuss checking regional capacity and subscription family quota before deployment, and why rerunning a reviewed plan against preserved Terraform state is safer than starting over.
+Explain why Terraform follows plan → review → apply, how isolated VNets, private endpoints, NSGs, RBAC, Key Vault and managed identity contribute to least privilege, and how you diagnosed a difference between an Azure Resource Manager response and a Graph token-acquisition failure. Be precise: the authentication correction and successful plan retry are verified, and partial provisioning have been verified; complete provisioning and runtime behavior are still pending. Discuss checking regional capacity and subscription family quota before deployment, and why rerunning a reviewed plan against preserved Terraform state is safer than starting over.
 
 ## Next evidence to collect
 
