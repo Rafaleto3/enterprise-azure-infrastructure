@@ -1,7 +1,9 @@
 # Enterprise Azure Infrastructure
 A Terraform-based secure Azure infrastructure portfolio lab for Azure Administrator, Infrastructure Engineer and Cloud Engineer roles.
 
-**Status:** source implementation; cloud deployment and evidence collection pending. This is a single-subscription lab, not a full enterprise landing zone.
+**Status:** Live Azure deployment in progress. First apply created 18 of 22 Terraform resources; VM-SKU restriction requires recovery. Actual Key Vault, private endpoint, storage and NSG configuration checks have passed. Full deployment and VM-based tests are pending.
+
+[Live deployment journal and troubleshooting evidence](docs/LIVE_DEPLOYMENT_JOURNAL.md) — real Azure results, failures, corrective actions and outstanding validation. This is a single-subscription lab, not a full enterprise landing zone.
 
 ## Architecture
 [Architecture and design trade-offs](docs/ARCHITECTURE.md) | [Deployment and cleanup](docs/DEPLOYMENT.md) | [Evidence log](docs/EVIDENCE.md)
@@ -11,7 +13,7 @@ The lab provisions an isolated resource group, VNet with separate compute/privat
 ## Quick start
 1. Install Terraform, Azure CLI and OpenSSH. Use an authorized test subscription. You need rights to create resources and assign the two scoped RBAC roles (e.g., Contributor plus appropriate RBAC administration at the lab scope; ask your admin).
 2. Generate your own SSH key, e.g. `ssh-keygen -t rsa -b 3072 -f ~/.ssh/azure-lab`. Copy only the .pub content into terraform.tfvars.
-3. Follow [DEPLOYMENT](docs/DEPLOYMENT.md). Set private endpoints true for the networking demo; they are billable. Default no outbound access is intentionally isolated. For an explicit outbound demonstration (e.g. VM Run Command), opt in to the public-IP variable and verify inbound stays denied before applying. Never open port 22 to the internet.
+3. Before planning, check VM size availability and family quota in your region using `az vm list-skus` and `az vm list-usage`. See the [live deployment incident](docs/LIVE_DEPLOYMENT_JOURNAL.md#incident-02--subscriptionregion-vm-sku-availability). Follow [DEPLOYMENT](docs/DEPLOYMENT.md). Set private endpoints true for the networking demo; they are billable. Default no outbound access is intentionally isolated. For an explicit outbound demonstration (e.g. VM Run Command), opt in to the public-IP variable and verify inbound stays denied before applying. Never open port 22 to the internet.
 4. Run `bash scripts/verify.sh` from the repository. Inspect private endpoints/DNS and the VM metrics in Portal. This script verifies control-plane configuration, not end-to-end private reachability.
 5. If explicit egress is enabled and Run Command is available, use Azure Portal > VM > Run command > RunShellScript to run `getent hosts <storage>.blob.core.windows.net` and `getent hosts <vault>.vault.azure.net`. Both should resolve to 10.40.2.x. No credentials are printed. Use your own lab names.
 6. Verify logs in the workspace after approved test operations (no data is populated by Terraform); inspect [KQL](docs/monitoring.kql). The CPU rule creates an alert but does not send notifications; configure an action group if needed.
