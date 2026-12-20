@@ -1,0 +1,5 @@
+"App","Platform","Owner","Active","Criticality","Dependency","Disposition","Gate"
+"Policy SharePoint","SharePoint","Compliance","True","High","Entra groups","Migrate","Owner signoff, permission diff"
+"Purchase approvals","Power Automate","Finance","True","High","Approval owners and connectors","Recreate","Test routing, UAT, rollback"
+"Legacy scheduling","Custom","Operations","True","High","ERP connector","Retain temporarily","Dependency mapping and expiry date"
+"Old survey","Microsoft Forms","HR","False","Low","Archive","Retire","Retention and approval"
