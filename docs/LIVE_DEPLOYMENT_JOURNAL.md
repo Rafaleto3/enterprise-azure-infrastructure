@@ -18,7 +18,8 @@
 | Terraform provider initialization / validation | PASS |
 | Mock security plan | PASS — 1 passed, 0 failed |
 | Authenticated Terraform plan | INITIAL FAIL; RETRY PASS — 22 add, 0 change, 0 destroy |
-| Live infrastructure apply | STARTED; result pending verification |
+| Live infrastructure apply | PARTIAL FAILURE — 18 resources in state, exit code 1, VM SKU unavailable |
+| Recovery plan with compatible SKU | STARTED; result pending |
 | Runtime validation | NOT RUN |
 
 ### Incident 01 — Microsoft Graph authentication timeout
@@ -32,13 +33,21 @@ ERROR: Timeout waiting for token from portal. Audience: https://graph.microsoft.
 
 **Diagnosis:** ARM access alone did not prove Graph authorization. Terraform validated offline because provider initialization and mock planning do not require a live Graph token.
 
-**Corrective action:** The first session remained at device sign-in. Reopened the Azure portal and established a fresh Cloud Shell session. The Graph token-acquisition check succeeded (only the expiration timestamp was displayed). Confirmed the intended enabled subscription and all eight provider registrations. Retried the Terraform plan: exit code 0; 22 resources to add, zero to change, zero to destroy. Inspected resource actions and confirmed a new East US lab resource group, Standard_B1s VM, and 0.1 GB/day Log Analytics cap. Initiated `terraform apply` using the saved, reviewed plan. Completion and runtime tests remain pending.
+**Corrective action:** The first session remained at device sign-in. Reopened the Azure portal and established a fresh Cloud Shell session. The Graph token-acquisition check succeeded (only the expiration timestamp was displayed). Confirmed the intended enabled subscription and all eight provider registrations. Retried the Terraform plan: exit code 0; 22 resources to add, zero to change, zero to destroy. Inspected resource actions and confirmed a new East US lab resource group, Standard_B1s VM, and 0.1 GB/day Log Analytics cap. Initiated `terraform apply` using the saved, reviewed plan. The first apply partially succeeded; see Incident 02.
 
 **Separate provider maintenance finding:** Validation emitted a deprecation warning for the Key Vault RBAC property; the pinned provider still accepted the configuration. Review the replacement property before a future provider major-version upgrade.
 
+### Incident 02 — Subscription/region VM SKU availability
+
+The first live Terraform apply returned exit code 1. The Azure API rejected the selected Linux VM size with HTTP 409 `SkuNotAvailable` (Standard_B1s in East US). Azure nevertheless provisioned 18 of the 22 planned Terraform resources, confirmed by `terraform state list`. The resource group, NSG, VNet, subnets, NIC, storage account, Log Analytics workspace, Key Vault, private endpoints, private DNS zones/links and service diagnostic settings were created. The portal independently showed the resource group and an Activity Log success for a diagnostic setting. Key Vault took 5 minutes 32 seconds to finish; the delay was not itself a final failure.
+
+**Diagnosis and recovery:** `az vm list-skus --location eastus --resource-type virtualMachines --size Standard_B --all` showed B1s, B1ms and B2s marked NotAvailableForSubscription. The listed B-series v2 alternatives had zero vCPU family quota. Compared SKU restrictions and regional/family quota using `az vm list-skus` and `az vm list-usage`. Selected Standard_F1als_v7 (1 vCPU/2 GiB; x64 Gen2-compatible, no listed restriction and 10 unused family vCPUs) for short testing, with VM deallocation afterward to control costs. Changed only the VM-size input and initiated a fresh plan against the existing Terraform state; no existing lab resources were manually deleted or recreated. The recovery plan and apply outcome are still pending.
+
+Reference: [Microsoft's SKU availability troubleshooting guide](https://learn.microsoft.com/en-us/azure/azure-resource-manager/troubleshooting/error-sku-not-available).
+
 ## Interview discussion
 
-Explain why Terraform follows plan → review → apply, how isolated VNets, private endpoints, NSGs, RBAC, Key Vault and managed identity contribute to least privilege, and how you diagnosed a difference between an Azure Resource Manager response and a Graph token-acquisition failure. Be precise: the authentication correction and successful plan retry are verified, but provisioning and runtime behavior have not yet been verified.
+Explain why Terraform follows plan → review → apply, how isolated VNets, private endpoints, NSGs, RBAC, Key Vault and managed identity contribute to least privilege, and how you diagnosed a difference between an Azure Resource Manager response and a Graph token-acquisition failure. Be precise: the authentication correction and successful plan retry are verified, and partial provisioning are verified; complete provisioning and runtime behavior are still pending. Discuss checking regional capacity and subscription family quota before deployment, and why rerunning a reviewed plan against preserved Terraform state is safer than starting over.
 
 ## Next evidence to collect
 
