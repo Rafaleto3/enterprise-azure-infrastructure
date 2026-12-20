@@ -5,6 +5,8 @@ A Terraform-based secure Azure infrastructure portfolio lab for Azure Administra
 
 [Live deployment journal and troubleshooting evidence](docs/LIVE_DEPLOYMENT_JOURNAL.md) — real Azure results, failures, corrective actions and outstanding validation. This is a single-subscription lab, not a full enterprise landing zone.
 
+**Recruiter demo:** [48-second evidence walkthrough and source links](docs/DEMONSTRATION.md).
+
 ## Architecture
 [Architecture and design trade-offs](docs/ARCHITECTURE.md) | [Deployment and cleanup](docs/DEPLOYMENT.md) | [Evidence log](docs/EVIDENCE.md)
 
