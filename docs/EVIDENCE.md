@@ -15,9 +15,9 @@ This independently implemented personal portfolio lab is not commercial producti
 | Blob diagnostic setting | Azure operation succeeds | PASS — Azure Activity Log and Terraform result |
 | VM provisioning and status | Provisioning succeeded, VM running, agent Ready | PASS — Azure CLI instance view |
 | Live verification script | Assertions pass | PASS — VerifyExit=0 |
-| VM private connectivity and managed identity data-plane access | Confirm from running VM | RUN COMMAND SUBMITTED, result pending |
+| VM private connectivity and managed identity data-plane access | Confirm from running VM | PASS — Key Vault 10.40.2.4 and Blob Storage 10.40.2.5; both private DNS, managed-identity tokens acquired and list requests HTTP 200; GuestCommandExit=0 |
 | CPU alert configuration | Enabled | PASS — Azure CLI |
 | Metrics and log delivery | Confirm telemetry | PENDING |
 | Cost control | Deallocate VM after testing and retain only approved demo resources | PENDING |
 
-These checks validate observed configuration only, not successful private reachability or alert delivery. Never commit credentials, IDs, public state files or sensitive/raw screenshots.
+In addition to configuration checks, actual in-VM private reachability and managed-identity read/list authorization passed. Alert triggering/notification and log ingestion are separate tests. Never commit credentials, IDs, public state files or sensitive/raw screenshots.
