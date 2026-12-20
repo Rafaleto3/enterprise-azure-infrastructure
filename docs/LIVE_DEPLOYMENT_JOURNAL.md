@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-20  
 **Scope:** Authorized personal portfolio lab; not a customer or production workload.  
-**Evidence status:** Live provisioning completed successfully; control-plane verification passed. Runtime data-plane verification is in progress.
+**Evidence status:** Live provisioning completed successfully; control-plane verification passed. Runtime data-plane verification passed for both services; telemetry and final cost controls are being checked.
 
 ## Shared preparation
 
@@ -23,7 +23,7 @@
 | Recovery apply | PASS — 4 added, 1 changed, 0 destroyed; exit 0; 22 resources in state |
 | Live Azure Portal security configuration checks | PASS — portal and Azure CLI |
 | Live verification script | PASS — exit 0; VM agent Ready, VM running; two endpoints Succeeded; CPU alert enabled |
-| VM-dependent/runtime data-plane validation | IN PROGRESS |
+| Private DNS and managed-identity data-plane test | PASS — both services resolved to private IPs and returned HTTP 200; Run Command exit 0 |
 
 ### Incident 01 — Microsoft Graph authentication timeout
 
@@ -83,13 +83,25 @@ VM provisioning: Succeeded
 VM power state: Running
 ```
 
-An internal VM Run Command test was submitted to query private DNS and make read-only Key Vault and Blob Storage requests using system-assigned managed identity. It prints only DNS results, token acquisition success and HTTP status; no token or secret value is logged. Awaiting actual output.
+An internal VM Run Command test was submitted to query private DNS and make read-only Key Vault and Blob Storage requests using system-assigned managed identity. It prints only DNS results, token acquisition success and HTTP status; no token or secret value is logged. The Run Command extension reported `Enable succeeded`. Actual captured output (no credentials or secret values):
+
+```text
+Key Vault DNS ['10.40.2.4'] private True
+Key Vault managed identity token received
+Key Vault data-plane HTTP 200
+Blob Storage DNS ['10.40.2.5'] private True
+Blob Storage managed identity token received
+Blob Storage data-plane HTTP 200
+GuestCommandExit=0
+```
+
+**Method and interpretation:** Python resolved each service's normal public hostname from the VM. Azure Private DNS returned the private endpoint IPs on the lab endpoint subnet. The VM requested separate short-lived access tokens from Azure Instance Metadata Service for the vault and storage audiences; tokens were not printed. It used HTTPS GET against the vault's secrets listing endpoint and the storage account's container listing endpoint, printing only status codes. Both returned 200, demonstrating private DNS resolution, network reachability and authorized read/list access. This does not prove write access (intentionally not exercised), the existence of secrets or blobs, or full production readiness. No public ingress, new credentials, or access to other resources were required.
 
 ## Interview discussion
 
-Explain why Terraform follows plan → review → apply, how isolated VNets, private endpoints, NSGs, RBAC, Key Vault and managed identity contribute to least privilege, and how you diagnosed a difference between an Azure Resource Manager response and a Graph token-acquisition failure. Be precise: the authentication correction, successful plan retry, VM SKU recovery and completed live provisioning are verified; runtime data-plane behavior remains pending. Discuss checking regional capacity and subscription family quota before deployment, and why rerunning a reviewed plan against preserved Terraform state is safer than starting over.
+Explain why Terraform follows plan → review → apply, how isolated VNets, private endpoints, NSGs, RBAC, Key Vault and managed identity contribute to least privilege, and how you diagnosed a difference between an Azure Resource Manager response and a Graph token-acquisition failure. Be precise: the authentication correction, successful plan retry, VM SKU recovery and completed live provisioning are verified; the two private service data-plane read/list tests also passed. Discuss checking regional capacity and subscription family quota before deployment, and why rerunning a reviewed plan against preserved Terraform state is safer than starting over.
 
 ## Next evidence to collect
 
-- Private DNS / Private Link runtime resolution; managed identity and data-access checks; diagnostic setting and log evidence.
+- Verify compute deallocation, VM metrics and log ingestion; validate notification delivery only if an action group is configured.
 - Budget and post-test action: deallocate or remove billable lab resources as appropriate.
