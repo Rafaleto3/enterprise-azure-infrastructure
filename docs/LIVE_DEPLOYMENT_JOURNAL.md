@@ -20,7 +20,8 @@
 | Authenticated Terraform plan | INITIAL FAIL; RETRY PASS — 22 add, 0 change, 0 destroy |
 | Live infrastructure apply | PARTIAL FAILURE — 18 resources in state, exit code 1, VM SKU unavailable |
 | Recovery plan with compatible SKU | STARTED; result pending |
-| Runtime validation | NOT RUN |
+| Live Azure Portal security configuration checks | PASS (partial inventory; see below) |
+| VM-dependent/runtime data-plane validation | NOT RUN |
 
 ### Incident 01 — Microsoft Graph authentication timeout
 
@@ -44,6 +45,25 @@ The first live Terraform apply returned exit code 1. The Azure API rejected the 
 **Diagnosis and recovery:** `az vm list-skus --location eastus --resource-type virtualMachines --size Standard_B --all` showed B1s, B1ms and B2s marked NotAvailableForSubscription. The listed B-series v2 alternatives had zero vCPU family quota. Compared SKU restrictions and regional/family quota using `az vm list-skus` and `az vm list-usage`. Selected Standard_F1als_v7 (1 vCPU/2 GiB; x64 Gen2-compatible, no listed restriction and 10 unused family vCPUs) for short testing, with VM deallocation afterward to control costs. Changed only the VM-size input and initiated a fresh plan against the existing Terraform state; no existing lab resources were manually deleted or recreated. The recovery plan and apply outcome are still pending.
 
 Reference: [Microsoft's SKU availability troubleshooting guide](https://learn.microsoft.com/en-us/azure/azure-resource-manager/troubleshooting/error-sku-not-available).
+
+## Live Azure Portal security evidence — 2026-12-20
+
+The following were directly inspected in the actual deployed lab (not inferred from Terraform code):
+
+| Check | Observed configuration | Result |
+|---|---|---|
+| Key Vault public network access | Disabled | PASS |
+| Key Vault permission model | Azure RBAC | PASS |
+| Key Vault soft delete and purge protection | Both enabled | PASS |
+| Key Vault private endpoint connection | Approved | PASS |
+| Storage account provisioning state | Succeeded | PASS |
+| Storage public network and blob anonymous access | Both disabled | PASS |
+| Storage shared key authentication | Disabled | PASS |
+| Storage REST secure transfer and minimum TLS | Enabled / TLS 1.2 | PASS |
+| Storage blob private endpoint connection | Approved | PASS |
+| Azure resource-group Activity Log | Successful diagnostic-setting operation | PASS |
+
+These are control-plane/configuration observations, not a substitute for connecting from the private VM, resolving private DNS or successfully performing a managed identity data-plane request. A trusted Microsoft service firewall bypass is shown as enabled on the vault; service authorization is still required. Blob versioning and blob soft deletion are not enabled in this minimal lab. These are useful future hardening improvements.
 
 ## Interview discussion
 
