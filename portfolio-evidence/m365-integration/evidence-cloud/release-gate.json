@@ -1,0 +1,9 @@
+{
+  "Scope": "Synthetic offline fixture",
+  "Decision": "HOLD",
+  "Total": 6,
+  "Passed": 4,
+  "Open": 2,
+  "OpenChecks": "Least-privilege permission approval; Intune pilot package validation",
+  "LiveTenant": false
+}
