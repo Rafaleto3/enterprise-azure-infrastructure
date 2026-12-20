@@ -1,0 +1,7 @@
+"Domain","Check","Passed","Owner"
+"Identity","SSO metadata documented","True","Identity"
+"Identity","MFA and CA test","True","Identity"
+"Graph","Least-privilege permission approval","False","Security"
+"Endpoint","Intune pilot package validation","False","Endpoint"
+"Mail","Outlook add-in UAT","True","Messaging"
+"Release","Rollback owner and recovery steps","True","Operations"
