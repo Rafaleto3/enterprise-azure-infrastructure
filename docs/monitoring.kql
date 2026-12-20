@@ -1,0 +1,10 @@
+// Run each query separately in the lab Log Analytics workspace after generating authorized activity.
+AzureDiagnostics
+| where TimeGenerated > ago(24h) and ResourceProvider =~ "MICROSOFT.KEYVAULT"
+| summarize Events = count() by OperationName, bin(TimeGenerated, 1h)
+| order by TimeGenerated desc
+
+StorageBlobLogs
+| where TimeGenerated > ago(24h)
+| summarize Events=count() by OperationName, StatusCode
+| order by Events desc

@@ -1,0 +1,8 @@
+subscription_id  = "00000000-0000-0000-0000-000000000000"
+tenant_id        = "00000000-0000-0000-0000-000000000000"
+location         = "eastus"
+suffix           = "change123"
+confirm_lab_only = false
+ssh_public_key = "ssh-rsa REPLACE_WITH_YOUR_PUBLIC_KEY"
+enable_explicit_egress = false
+enable_private_endpoints = true
