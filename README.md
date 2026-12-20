@@ -1,7 +1,7 @@
 # Enterprise Azure Infrastructure
 A Terraform-based secure Azure infrastructure portfolio lab for Azure Administrator, Infrastructure Engineer and Cloud Engineer roles.
 
-**Status:** Live Azure deployment in progress. First apply created 18 of 22 Terraform resources; VM-SKU restriction requires recovery. Actual Key Vault, private endpoint, storage and NSG configuration checks have passed. Full deployment and VM-based tests are pending.
+**Status:** Live Azure provisioning succeeded on recovery (22 Terraform resource entries, 0 destroyed). An initial VM SKU restriction was diagnosed and corrected. Actual Key Vault, private endpoint, storage, NSG, VM provision/agent, and CPU alert configuration checks passed; in-VM data-plane tests are in progress.
 
 [Live deployment journal and troubleshooting evidence](docs/LIVE_DEPLOYMENT_JOURNAL.md) — real Azure results, failures, corrective actions and outstanding validation. This is a single-subscription lab, not a full enterprise landing zone.
 
