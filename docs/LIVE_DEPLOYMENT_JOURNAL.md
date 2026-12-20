@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-20  
 **Scope:** Authorized personal portfolio lab; not a customer or production workload.  
-**Evidence status:** Live provisioning completed successfully; control-plane verification passed. Runtime data-plane verification passed for both services; telemetry and final cost controls are being checked.
+**Evidence status:** Live provisioning completed successfully; control-plane verification passed. Runtime data-plane verification passed for both services, actual VM CPU metrics were retrieved, and VM deallocation was verified. Audit-log ingestion and alert firing remain unverified.
 
 ## Shared preparation
 
@@ -24,6 +24,10 @@
 | Live Azure Portal security configuration checks | PASS — portal and Azure CLI |
 | Live verification script | PASS — exit 0; VM agent Ready, VM running; two endpoints Succeeded; CPU alert enabled |
 | Private DNS and managed-identity data-plane test | PASS — both services resolved to private IPs and returned HTTP 200; Run Command exit 0 |
+| VM public IP | PASS — null; private IP 10.40.1.4 |
+| CPU telemetry | PASS — three non-null one-minute Azure Monitor CPU readings |
+| Audit-log delivery | BLOCKED/UNVERIFIED — both extension-based queries and direct API timed out (exit 124) |
+| VM deallocation | PASS — CLI 'VM deallocated', Portal 'Stopped (deallocated)' |
 
 ### Incident 01 — Microsoft Graph authentication timeout
 
@@ -97,11 +101,22 @@ GuestCommandExit=0
 
 **Method and interpretation:** Python resolved each service's normal public hostname from the VM. Azure Private DNS returned the private endpoint IPs on the lab endpoint subnet. The VM requested separate short-lived access tokens from Azure Instance Metadata Service for the vault and storage audiences; tokens were not printed. It used HTTPS GET against the vault's secrets listing endpoint and the storage account's container listing endpoint, printing only status codes. Both returned 200, demonstrating private DNS resolution, network reachability and authorized read/list access. This does not prove write access (intentionally not exercised), the existence of secrets or blobs, or full production readiness. No public ingress, new credentials, or access to other resources were required.
 
+## Monitoring and post-test cost controls
+
+- NIC reported private IP `10.40.1.4` and public IP `null`. Both private endpoint connections returned `Succeeded` and `Approved`.
+- The Azure Monitor metric alert was enabled. `az monitor metrics list` returned actual Percentage CPU one-minute average observations: 10.7% at 12:20 UTC, 1.725% at 12:21 UTC, 0.36% at 12:22 UTC. Alert firing and notification delivery were **not** tested.
+- `az vm deallocate --no-wait` returned exit 0; follow-up CLI instance view returned `VM deallocated`, independently confirmed by the Azure Portal showing `Stopped (deallocated)`. Compute was deallocated after testing to limit costs; no lab resources were destroyed. Disks, private endpoints, storage and other retained services may still accrue charges. Actual monthly spend has not been verified.
+
+### Incident 03 — Log Analytics query tooling and timeout
+
+The Cloud Shell `az monitor log-analytics query` command required an additional CLI extension. Both queries expired after 40 seconds (exit 124) at the extension-install prompt. Retried via the direct Azure Logs API using `az rest`, submitting a read-only aggregated audit count for the lab workspace. That request also expired after 35 seconds (exit 124) with no result. This is **not** evidence that log delivery failed or succeeded. Diagnostic-setting creation and Azure Monitor metric retrieval were verified independently. Follow-up: use the portal workspace Logs or refresh the Logs API authentication, check ingestion latency and rerun the scoped KQL queries in `monitoring.kql`. No access restrictions were weakened to force a pass.
+
 ## Interview discussion
 
 Explain why Terraform follows plan → review → apply, how isolated VNets, private endpoints, NSGs, RBAC, Key Vault and managed identity contribute to least privilege, and how you diagnosed a difference between an Azure Resource Manager response and a Graph token-acquisition failure. Be precise: the authentication correction, successful plan retry, VM SKU recovery and completed live provisioning are verified; the two private service data-plane read/list tests also passed. Discuss checking regional capacity and subscription family quota before deployment, and why rerunning a reviewed plan against preserved Terraform state is safer than starting over.
 
 ## Next evidence to collect
 
-- Verify compute deallocation, VM metrics and log ingestion; validate notification delivery only if an action group is configured.
-- Budget and post-test action: deallocate or remove billable lab resources as appropriate.
+- Recheck audit-log ingestion through the workspace Logs blade after refreshing authorization and allowing for telemetry latency.
+- Alert firing and notification delivery were not tested; an action group is not configured.
+- Review retained-resource costs against the $40/month portfolio target before enabling the next lab. Start the VM only for demonstrations.
